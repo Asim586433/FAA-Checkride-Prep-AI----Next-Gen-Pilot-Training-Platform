@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FAA Checkride Prep AI | Next-Gen Pilot Training Platform</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Three.js for 3D Elements -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 10px;
+        }
+
+        /* Glassmorphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--gradient-start);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Animated Gradient Background */
+        .gradient-bg {
+            background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+        }
+
+        /* Dynamic Color Variables */
+        :root {
+            --gradient-start: #ff6b6b;
+            --gradient-end: #4ecdc4;
+            --accent-color: #ff6b6b;
+        }
+
+        /* Glow Effects */
+        .glow {
+            transition: all 0.3s ease;
+        }
+
+        .glow:hover {
+            box-shadow: 0 0 30px var(--gradient-start);
+        }
+
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        /* 3D Card Effect */
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-3d:hover {
+            transform: rotateX(5deg) rotateY(5deg) translateY(-10px);
+        }
+
+        /* Animated Buttons */
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        }
+
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-glow:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Quiz Option Cards */
+        .quiz-option {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            transform: translateX(10px);
+            background: rgba(255, 107, 107, 0.2);
+            border-color: var(--gradient-start);
+        }
+
+        /* Typography */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% 200%;
+            animation: gradientText 3s ease infinite;
+        }
+
+        @keyframes gradientText {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Colorful Icons Animation */
+        @keyframes iconPulse {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(180deg); }
+        }
+
+        .colorful-icon {
+            animation: iconPulse 4s ease-in-out infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Color Switcher Button */
+        .color-switcher {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .color-switcher:hover {
+            transform: scale(1.1);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .color-switcher i {
+            font-size: 24px;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Canvas Background -->
+    <canvas id="bg-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;"></canvas>
+
+    <!-- Color Switcher -->
+    <div class="color-switcher" onclick="changeColorScheme()">
+        <i class="fas fa-palette"></i>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 1200px; border-radius: 80px; padding: 12px 32px; z-index: 100; backdrop-filter: blur(20px);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-plane" style="font-size: 28px; color: var(--gradient-start);"></i>
+                <span style="font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #fff, var(--gradient-start)); -webkit-background-clip: text; background-clip: text; color: transparent;">FAA Checkride Prep AI</span>
+            </div>
+            <div style="display: flex; gap: 24px; align-items: center;">
+                <a href="#" onclick="showAuthModal('login')" style="text-decoration: none; color: white; transition: color 0.3s;" onmouseover="this.style.color='var(--gradient-start)'" onmouseout="this.style.color='white'">Sign In</a>
+                <button onclick="showAuthModal('signup')" class="btn-glow" style="border: none; padding: 10px 24px; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; transition: all 0.3s;">Get Started</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section style="min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; padding: 120px 24px 60px;">
+        <div style="max-width: 1200px; width: 100%; text-align: center;">
+            <div class="reveal">
+                <div class="float-animation" style="display: inline-block;">
+                    <div class="glass-card" style="padding: 8px 20px; border-radius: 100px; display: inline-flex; gap: 8px; margin-bottom: 24px;">
+                        <i class="fas fa-robot colorful-icon" style="color: var(--gradient-start);"></i>
+                        <span style="font-size: 14px;">AI-Powered Checkride Preparation</span>
+                    </div>
+                </div>
+                <h1 style="font-size: clamp(48px, 8vw, 80px); font-weight: 800; margin-bottom: 24px; line-height: 1.1;">
+                    Master Your<br>
+                    <span class="gradient-text">FAA Checkride</span><br>
+                    With AI
+                </h1>
+                <p style="font-size: 18px; color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto 32px;">
+                    Interactive lessons, adaptive quizzes, and realistic oral exam simulations powered by advanced AI
+                </p>
+                <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="showAuthModal('signup')" class="btn-glow" style="border: none; padding: 14px 32px; border-radius: 50px; color: white; font-weight: 600; font-size: 16px; cursor: pointer;">
+                        Start Free Trial
+                    </button>
+                    <button onclick="scrollToSection('features')" class="glass-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); padding: 14px 32px; border-radius: 50px; color: white; font-weight: 600; cursor: pointer;">
+                        Explore Features
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (Bento Grid) -->
+    <section id="features" style="padding: 80px 24px;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <div class="reveal" style="text-align: center; margin-bottom: 60px;">
+                <h2 style="font-size: 48px; font-weight: 700; margin-bottom: 16px;">Modern Learning <span class="gradient-text">Experience</span></h2>
+                <p style="color: rgba(255,255,255,0.6); font-size: 18px;">Cutting-edge tools for comprehensive checkride preparation</p>
+            </div>
+            
+            <div class="bento-grid">
+                <div class="glass-card reveal" style="padding: 32px; border-radius: 32px; cursor: pointer;" onclick="showDemo('lessons')">
+                    <div style="background: linear-gradient(135deg, #ff6b6b, #feca57); width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                        <i class="fas fa-book-open" style="font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 24px; margin-bottom: 12px;">Interactive Lessons</h3>
+                    <p style="color: rgba(255,255,255,0.6); line-height: 1.6;">Comprehensive aviation topics with 3D visualizations and real-world examples</p>
+                </div>
+                
+                <div class="glass-card reveal" style="padding: 32px; border-radius: 32px; cursor: pointer;" onclick="showDemo('quiz')">
+                    <div style="background: linear-gradient(135deg, #4ecdc4, #45b7d1); width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                        <i class="fas fa-question-circle" style="font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 24px; margin-bottom: 12px;">Smart Quizzes</h3>
+                    <p style="color: rgba(255,255,255,0.6); line-height: 1.6;">Adaptive questions with detailed explanations and progress tracking</p>
+                </div>
+                
+                <div class="glass-card reveal" style="padding: 32px; border-radius: 32px; cursor: pointer;" onclick="showDemo('oral')">
+                    <div style="background: linear-gradient(135deg, #feca57, #ff9f4a); width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                        <i class="fas fa-microphone-alt" style="font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 24px; margin-bottom: 12px;">AI Oral Practice</h3>
+                    <p style="color: rgba(255,255,255,0.6); line-height: 1.6;">Realistic oral exam simulation with instant AI feedback and scoring</p>
+                </div>
+                
+                <div class="glass-card reveal" style="padding: 32px; border-radius: 32px;">
+                    <div style="background: linear-gradient(135deg, #a8e6cf, #3b8b8b); width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                        <i class="fas fa-chart-line" style="font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 24px; margin-bottom: 12px;">Progress Analytics</h3>
+                    <p style="color: rgba(255,255,255,0.6); line-height: 1.6;">Detailed performance metrics and personalized improvement recommendations</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Quiz Section -->
+    <section id="demo-section" style="padding: 80px 24px;">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <div class="glass-card" style="padding: 48px; border-radius: 48px;">
+                <div id="demo-content">
+                    <h3 style="font-size: 32px; margin-bottom: 16px; text-align: center;">Try a Sample Quiz</h3>
+                    <p style="text-align: center; color: rgba(255,255,255,0.6); margin-bottom: 32px;">Experience our interactive learning system</p>
+                    
+                    <div id="quiz-container">
+                        <div id="question-text" style="font-size: 20px; margin-bottom: 24px; font-weight: 500;"></div>
+                        <div id="options-container" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;"></div>
+                        <div id="explanation" style="display: none; padding: 16px; background: rgba(255, 107, 107, 0.1); border-radius: 16px; margin-top: 16px;"></div>
+                        <div style="display: flex; gap: 12px; justify-content: center;">
+                            <button onclick="nextQuestion()" id="next-btn" style="background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); border: none; padding: 12px 32px; border-radius: 40px; color: white; cursor: pointer; font-weight: 600;">Next</button>
+                        </div>
+                        <div id="score-display" style="text-align: center; margin-top: 24px; font-size: 18px; font-weight: 600;"></div>
+                    </div>
+                    
+                    <div id="ai-oral-container" style="display: none;">
+                        <div id="oral-question" style="font-size: 20px; margin-bottom: 24px; font-weight: 500;"></div>
+                        <textarea id="oral-answer" rows="5" style="width: 100%; padding: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; color: white; margin-bottom: 16px; font-family: inherit;" placeholder="Type your answer here..."></textarea>
+                        <button onclick="submitOralAnswer()" style="background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); border: none; padding: 12px 32px; border-radius: 40px; color: white; cursor: pointer; font-weight: 600;">Submit Answer</button>
+                        <div id="oral-feedback" style="margin-top: 24px;"></div>
+                    </div>
+                    
+                    <div id="lesson-container" style="display: none;">
+                        <h4 style="font-size: 24px; margin-bottom: 16px;">Weather Basics</h4>
+                        <p style="line-height: 1.6; margin-bottom: 24px;">Weather is one of the most important factors in aviation. Pilots must understand METARs, TAFs, visibility, cloud clearance, and wind conditions before every flight. Understanding weather helps pilots make safe decisions and avoid dangerous situations.</p>
+                        <button onclick="showDemo('quiz')" style="background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); border: none; padding: 12px 32px; border-radius: 40px; color: white; cursor: pointer; font-weight: 600;">Start Quiz →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section style="padding: 80px 24px;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <div class="bento-grid">
+                <div class="glass-card reveal" style="padding: 40px; text-align: center;">
+                    <i class="fas fa-users colorful-icon" style="font-size: 48px; margin-bottom: 16px;"></i>
+                    <h3 style="font-size: 48px; font-weight: 800;">10,000+</h3>
+                    <p style="color: rgba(255,255,255,0.6);">Active Pilots</p>
+                </div>
+                <div class="glass-card reveal" style="padding: 40px; text-align: center;">
+                    <i class="fas fa-chalkboard colorful-icon" style="font-size: 48px; margin-bottom: 16px;"></i>
+                    <h3 style="font-size: 48px; font-weight: 800;">98%</h3>
+                    <p style="color: rgba(255,255,255,0.6);">Pass Rate</p>
+                </div>
+                <div class="glass-card reveal" style="padding: 40px; text-align: center;">
+                    <i class="fas fa-star colorful-icon" style="font-size: 48px; margin-bottom: 16px;"></i>
+                    <h3 style="font-size: 48px; font-weight: 800;">4.9</h3>
+                    <p style="color: rgba(255,255,255,0.6);">Rating (2,500+ Reviews)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="glass-card" style="max-width: 450px; width: 90%; padding: 40px; border-radius: 32px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h3 id="modal-title" style="font-size: 28px;">Sign In</h3>
+                <button onclick="closeModal()" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            <form id="auth-form" onsubmit="handleAuth(event)">
+                <input type="email" id="email" placeholder="Email Address" required style="width: 100%; padding: 14px; margin-bottom: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: white;">
+                <input type="password" id="password" placeholder="Password" required style="width: 100%; padding: 14px; margin-bottom: 24px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: white;">
+                <button type="submit" style="width: 100%; background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); border: none; padding: 14px; border-radius: 12px; color: white; font-weight: 600; cursor: pointer;">Continue</button>
+            </form>
+            <p style="text-align: center; margin-top: 24px; color: rgba(255,255,255,0.6);">
+                <a href="#" onclick="switchAuthMode()" style="color: var(--gradient-start); text-decoration: none;">Create an account</a>
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'https://unpkg.com/three@0.128.0/build/three.module.js';
+
+        // 3D Background Setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+
+        // Create colorful particle system
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 3000;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorArray = new Float32Array(particlesCount * 3);
+        
+        for (let i = 0; i < particlesCount; i++) {
+            posArray[i*3] = (Math.random() - 0.5) * 2000;
+            posArray[i*3+1] = (Math.random() - 0.5) * 1000;
+            posArray[i*3+2] = (Math.random() - 0.5) * 1000;
+            
+            // Random colors for particles
+            colorArray[i*3] = Math.random();
+            colorArray[i*3+1] = Math.random();
+            colorArray[i*3+2] = Math.random();
+        }
+        
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+        
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.5,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+        
+        // Add multiple colorful spheres
+        const colors = [0xff6b6b, 0x4ecdc4, 0xfeca57, 0xa8e6cf, 0x45b7d1, 0x96ceb4];
+        for (let i = 0; i < 6; i++) {
+            const sphereGeometry = new THREE.SphereGeometry(3, 32, 32);
+            const sphereMaterial = new THREE.MeshBasicMaterial({
+                color: colors[i],
+                transparent: true,
+                opacity: 0.05,
+                wireframe: true
+            });
+            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            sphere.position.set(
+                (Math.random() - 0.5) * 40,
+                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 30 - 20
+            );
+            scene.add(sphere);
+        }
+        
+        camera.position.z = 30;
+        
+        // Animation
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.005;
+            
+            particlesMesh.rotation.y = time * 0.1;
+            particlesMesh.rotation.x = time * 0.05;
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+    <script>
+        // Color Schemes - Beautiful random color combinations
+        const colorSchemes = [
+            { start: '#FF6B6B', end: '#4ECDC4' },    // Coral to Turquoise
+            { start: '#A8E6CF', end: '#FFD93D' },    // Mint to Yellow
+            { start: '#FF8C94', end: '#FFEAA7' },    // Pink to Peach
+            { start: '#6C5CE7', end: '#A8E6CF' },    // Purple to Mint
+            { start: '#FF9F4A', end: '#FF6B6B' },    // Orange to Coral
+            { start: '#45B7D1', end: '#96CEB4' },    // Blue to Green
+            { start: '#FECA57', end: '#FF9F4A' },    // Golden to Orange
+            { start: '#FF6B8B', end: '#FF9F4A' },    // Pink to Orange
+            { start: '#4ECDC4', end: '#45B7D1' },    // Turquoise to Blue
+            { start: '#96CEB4', end: '#FFEAA7' },    // Sage to Cream
+            { start: '#FFB6C1', end: '#FF6B8B' },    // Light Pink to Pink
+            { start: '#87CEEB', end: '#FFD700' }     // Sky Blue to Gold
+        ];
+        
+        let currentScheme = 0;
+        
+        function changeColorScheme() {
+            currentScheme = (currentScheme + 1) % colorSchemes.length;
+            const scheme = colorSchemes[currentScheme];
+            
+            // Update CSS variables
+            document.documentElement.style.setProperty('--gradient-start', scheme.start);
+            document.documentElement.style.setProperty('--gradient-end', scheme.end);
+            
+            // Update all gradient backgrounds dynamically
+            const gradients = document.querySelectorAll('.btn-glow, .progress-bar, [style*="linear-gradient"]');
+            
+            // Add a ripple animation effect
+            const switcher = document.querySelector('.color-switcher');
+            switcher.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                switcher.style.transform = 'scale(1)';
+            }, 300);
+            
+            // Show notification
+            showColorNotification(scheme);
+        }
+        
+        function showColorNotification(scheme) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                right: 30px;
+                background: linear-gradient(135deg, ${scheme.start}, ${scheme.end});
+                color: white;
+                padding: 12px 24px;
+                border-radius: 50px;
+                font-size: 14px;
+                font-weight: 600;
+                z-index: 1000;
+                animation: slideIn 0.5s ease, fadeOut 0.5s ease 2s forwards;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            `;
+            notification.innerHTML = '<i class="fas fa-palette"></i> Color theme changed!';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 2500);
+        }
+        
+        // Add CSS animation for notification
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes fadeOut {
+                from {
+                    opacity: 1;
+                }
+                to {
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Quiz Data
+        const quizQuestions = [
+            {
+                question: "What does a METAR report provide?",
+                options: ["Aircraft weight info", "Weather observation at an airport", "Pilot license info", "Fuel consumption rate"],
+                correct: 1,
+                explanation: "METAR is a weather observation report for pilots, providing current weather conditions at an airport."
+            },
+            {
+                question: "What are the four forces of flight?",
+                options: ["Push, pull, lift, weight", "Lift, weight, thrust, drag", "Up, down, forward, backward", "Gravity, pressure, friction, force"],
+                correct: 1,
+                explanation: "The four forces are lift (upward), weight (downward), thrust (forward), and drag (backward)."
+            },
+            {
+                question: "What is the required visibility for VFR flight in Class B airspace?",
+                options: ["1 mile", "3 miles", "5 miles", "10 miles"],
+                correct: 1,
+                explanation: "Class B airspace requires 3 miles visibility for VFR operations."
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let quizScore = 0;
+        let answered = false;
+        
+        // AI Oral Questions
+        const oralQuestions = [
+            "What are the required documents you must carry as a private pilot?",
+            "What are the VFR weather minimums for Class G airspace during the day?",
+            "What actions should you take if you encounter unexpected severe weather?"
+        ];
+        
+        let currentOralIndex = 0;
+        
+        function showDemo(type) {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('ai-oral-container').style.display = 'none';
+            document.getElementById('lesson-container').style.display = 'none';
+            
+            if (type === 'quiz') {
+                document.getElementById('quiz-container').style.display = 'block';
+                currentQuestion = 0;
+                quizScore = 0;
+                answered = false;
+                loadQuestion();
+            } else if (type === 'oral') {
+                document.getElementById('ai-oral-container').style.display = 'block';
+                loadOralQuestion();
+            } else if (type === 'lessons') {
+                document.getElementById('lesson-container').style.display = 'block';
+            }
+        }
+        
+        function loadQuestion() {
+            const q = quizQuestions[currentQuestion];
+            document.getElementById('question-text').innerHTML = q.question;
+            
+            const optionsHtml = q.options.map((opt, idx) => `
+                <div class="quiz-option" onclick="selectAnswer(${idx})" style="padding: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;">
+                    ${String.fromCharCode(65+idx)}. ${opt}
+                </div>
+            `).join('');
+            
+            document.getElementById('options-container').innerHTML = optionsHtml;
+            document.getElementById('explanation').style.display = 'none';
+            document.getElementById('score-display').innerHTML = `Score: ${quizScore}/${quizQuestions.length}`;
+            answered = false;
+        }
+        
+        function selectAnswer(selectedIdx) {
+            if (answered) return;
+            answered = true;
+            
+            const q = quizQuestions[currentQuestion];
+            const isCorrect = selectedIdx === q.correct;
+            
+            if (isCorrect) {
+                quizScore++;
+                document.getElementById('score-display').innerHTML = `Score: ${quizScore}/${quizQuestions.length}`;
+            }
+            
+            const explanationDiv = document.getElementById('explanation');
+            explanationDiv.innerHTML = `
+                <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</strong><br>
+                ${q.explanation}
+            `;
+            explanationDiv.style.display = 'block';
+            
+            // Highlight correct answer
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach((opt, idx) => {
+                if (idx === q.correct) {
+                    opt.style.background = 'rgba(34, 197, 94, 0.2)';
+                    opt.style.borderColor = '#22c55e';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    opt.style.background = 'rgba(239, 68, 68, 0.2)';
+                    opt.style.borderColor = '#ef4444';
+                }
+            });
+        }
+        
+        function nextQuestion() {
+            if (!answered) {
+                alert('Please answer the question first');
+                return;
+            }
+            
+            currentQuestion++;
+            if (currentQuestion < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                alert(`Quiz Complete! Your score: ${quizScore}/${quizQuestions.length}`);
+                showDemo('quiz');
+            }
+        }
+        
+        function loadOralQuestion() {
+            document.getElementById('oral-question').innerHTML = oralQuestions[currentOralIndex];
+            document.getElementById('oral-answer').value = '';
+            document.getElementById('oral-feedback').innerHTML = '';
+        }
+        
+        function submitOralAnswer() {
+            const answer = document.getElementById('oral-answer').value;
+            if (!answer.trim()) {
+                alert('Please provide an answer');
+                return;
+            }
+            
+            // Simulate AI evaluation with dynamic colors
+            const score = Math.floor(Math.random() * 4);
+            const scheme = colorSchemes[currentScheme];
+            const feedback = getAIFeedback(score, answer);
+            
+            document.getElementById('oral-feedback').innerHTML = `
+                <div style="background: linear-gradient(135deg, ${scheme.start}20, ${scheme.end}20); padding: 20px; border-radius: 16px; border-left: 4px solid ${scheme.start};">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <i class="fas fa-robot" style="color: ${scheme.start};"></i>
+                        <strong>AI Evaluation</strong>
+                    </div>
+                    <div style="font-size: 24px; font-weight: 700; margin-bottom: 12px; color: ${scheme.start};">Score: ${score}/3</div>
+                    <p style="color: rgba(255,255,255,0.8);">${feedback}</p>
+                </div>
+            `;
+            
+            currentOralIndex = (currentOralIndex + 1) % oralQuestions.length;
+            setTimeout(() => loadOralQuestion(), 3000);
+        }
+        
+        function getAIFeedback(score, answer) {
+            const feedbacks = {
+                3: "Excellent answer! You demonstrated comprehensive knowledge and understanding of the topic. Your response was clear, accurate, and well-structured.",
+                2: "Good answer! You covered the main points, but missed some details. Review the topic to fill in the gaps for a complete understanding.",
+                1: "Needs improvement. Your answer touched on some concepts but missed key elements. Focus on the core principles and practice your response.",
+                0: "The answer needs significant work. Review the material thoroughly and try to structure your response with key points."
+            };
+            return feedbacks[score];
+        }
+        
+        // Auth Modal Functions
+        let authMode = 'login';
+        
+        function showAuthModal(mode) {
+            authMode = mode;
+            const modal = document.getElementById('auth-modal');
+            const title = document.getElementById('modal-title');
+            title.textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+            modal.classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('auth-modal').classList.remove('active');
+        }
+        
+        function switchAuthMode() {
+            authMode = authMode === 'login' ? 'signup' : 'login';
+            const title = document.getElementById('modal-title');
+            title.textContent = authMode === 'login' ? 'Sign In' : 'Create Account';
+        }
+        
+        function handleAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                const scheme = colorSchemes[currentScheme];
+                alert(`${authMode === 'login' ? 'Welcome back' : 'Account created'}! This is a demo. Full authentication would be implemented with Supabase.`);
+                closeModal();
+                
+                // Show success animation
+                const btn = event.submitter;
+                const originalText = btn.textContent;
+                btn.textContent = 'Success!';
+                setTimeout(() => btn.textContent = originalText, 2000);
+            } else {
+                alert('Please fill in all fields');
+            }
+        }
+        
+        // Scroll Reveal Animation
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        
+        function scrollToSection(id) {
+            const section = document.getElementById(id);
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        window.addEventListener('scroll', reveal);
+        window.addEventListener('load', reveal);
+        
+        // Initialize demo
+        showDemo('quiz');
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        
+        // Parallax effect on scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const particles = document.querySelector('#bg-canvas');
+            if (particles) {
+                particles.style.transform = `translateY(${scrolled * 0.05}px)`;
+            }
+        });
+        
+        // Add floating particles effect to cards with dynamic colors
+        const cards = document.querySelectorAll('.glass-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+            });
+        });
+        
+        // Auto-rotate color schemes every 10 seconds for dynamic feel
+        setInterval(() => {
+            changeColorScheme();
+        }, 10000);
+    </script>
+</body>
+</html>
